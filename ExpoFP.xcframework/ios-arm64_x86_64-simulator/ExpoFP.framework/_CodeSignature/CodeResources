@@ -6,11 +6,11 @@
 	<dict>
 		<key>Headers/ExpoFP-Swift.h</key>
 		<data>
-		le2Emt+4w/gBnLQ03EzJbon2AI4=
+		n9jzqsRtJIMOuBmYcPZGpj3Task=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		ccH6iJUQjRvn1sJsl4ztFGlZxkc=
+		t9PQFn4AC3mkyavqNnklsQiW4us=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
@@ -18,19 +18,19 @@
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		BgizW0pWBITOC04c67GaS4ojKFk=
+		PVpH+32Jw7gDVoaWVpwg6v/Fgn8=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		3zIkuT6eBqkcyaIk4PowM7Xctyw=
+		y/VmEODdfArCcOVZzusuLE3vyRY=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		BgizW0pWBITOC04c67GaS4ojKFk=
+		PVpH+32Jw7gDVoaWVpwg6v/Fgn8=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		gEIQ7caSvIATE7iRIaI0wYaX1sc=
+		OWvV2DQlt7uBpQ0H8nHRbYpgIiE=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
@@ -38,23 +38,27 @@
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		oIW5vW68n/1WmEBYCgQCb3IGjjE=
+		ajHorSPmsmJ1fmh8FYdDOEH1A24=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		kClGjNGk3Ue7j4Kr+DW4+6R26LM=
+		ibs5grVRehK9Hk7ZeDS70AWFKzk=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		oIW5vW68n/1WmEBYCgQCb3IGjjE=
+		ajHorSPmsmJ1fmh8FYdDOEH1A24=
 		</data>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		jufhZ/hVBNRcfKeSmlRe9HY0jfY=
+		EK94PgHa6mSFKVGeB8ZBjRINN90=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
 		xxTUZc8TLo28CXKuiBD49fo2otc=
+		</data>
+		<key>PrivacyInfo.xcprivacy</key>
+		<data>
+		3NCmXuT326m8Cjz7YpIfN14HxkI=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -63,7 +67,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			wWVDFsgob6A0RaPXcuDaOzBNfpKO6yBwB1JHw9PWGu0=
+			GwgzF+NdoU2mbaZtBfJqM5heTU4l+ImnPSshJxdtzg0=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
@@ -77,28 +81,28 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			L41n6rpwFl6ZXaktPhMS+831BXdwQuUhKTh3CRxxGmA=
+			Hi5BwG5JIexxNCGr9V1bSCj0b//yxM8m1vfK96n3+Qg=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ctIED3CvS2/STB0WpmkdH3upBiibooKAeuOcQ/2oxrE=
+			X319NxxNdEVbab6lBeRlExhEHUVZq1fzl6callbFr5A=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			L41n6rpwFl6ZXaktPhMS+831BXdwQuUhKTh3CRxxGmA=
+			Hi5BwG5JIexxNCGr9V1bSCj0b//yxM8m1vfK96n3+Qg=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			rwgHIPug8GHt9DXR6D5r4RjEOf1Q+6OH/pNIsW4RsZM=
+			6vsn0TxEVwzjrOfT9atlcR5FGR7aoGEz5V/inKEgzJs=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
@@ -112,28 +116,28 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			0prLdQO3AXkrE845sDoasbKeEsN1if8j1R4+VJbDFyM=
+			swXwjsAJzRDwRah2NH7XjaXpG+qBIif+lPg5lyc8mes=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			NPD6uYJsrlXSn3cXhEXoPk1S2qhRurjRX0Affc31V5k=
+			CFJrAL+Vbm2dA1+er/8xhmQftptBFo4x0/L4GvCIKpQ=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			0prLdQO3AXkrE845sDoasbKeEsN1if8j1R4+VJbDFyM=
+			swXwjsAJzRDwRah2NH7XjaXpG+qBIif+lPg5lyc8mes=
 			</data>
 		</dict>
 		<key>Modules/ExpoFP.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			kMv5/1yXq5OnQDm12ol7goecvMYiGwQCrm62CKdygKk=
+			emOu8Zc2GZg0Z4Ij8STFYnMXvxUC+mP6LHqDhBcxQ3M=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -141,6 +145,13 @@
 			<key>hash2</key>
 			<data>
 			59CwnSRNaoHGtmNlNuJofNtbb6tCzTIg+ImfKFeOffg=
+			</data>
+		</dict>
+		<key>PrivacyInfo.xcprivacy</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			WhqJmYq+G8lJrSsh4RYg6BEZhaoDWHKxIip61OjtY6I=
 			</data>
 		</dict>
 	</dict>

@@ -1,7 +1,7 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.4 effective-5.10 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
-// swift-module-flags: -target arm64-apple-ios16.0-simulator -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name ExpoFP
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4
+// swift-compiler-version: Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+// swift-module-flags: -target arm64-apple-ios17.0-simulator -enable-objc-interop -enable-library-evolution -language-mode 6 -O -enable-experimental-feature DebugDescriptionMacro -module-name ExpoFP
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.2
 import Combine
 import Foundation
 import Swift
@@ -16,21 +16,30 @@ public enum ExpoFpError : Swift::Error {
   case internalError(error: (any Swift::Error)? = nil, message: Swift::String? = nil)
   case decodingError(error: (any Swift::Error)? = nil, message: Swift::String? = nil)
   case downloadingPlanError(error: any Swift::Error)
-  case locationProviderError(error: (any Swift::Error)? = nil, message: Swift::String? = nil)
   case invalidExpoKey
-  case invalidPlanLink(ExpoFP::ExpoFpLinkType)
   case invalidZipFilePath(Swift::String)
   case planInfoRequestTimeout
   case javaScriptEvaluationError(any Swift::Error)
-  case planLoadingError(message: Swift::String)
-  case planNavigationError(any Swift::Error)
-  case planDidTerminate
   case planMessageError(_: (any Swift::Error)? = nil)
 }
-public enum ExpoFpLinkType : Swift::Hashable, Swift::CustomStringConvertible {
+public enum ExpoFpLoadingError : Swift::Error {
+  case invalidPlanLink(ExpoFP::ExpoFpLinkType)
+  case planLoadingError(message: Swift::String)
+  case planNavigationError(error: (any Swift::Error)? = nil, message: Swift::String? = nil)
+  case planDidTerminate
+}
+public enum ExpoFpOperationalError : Swift::Error {
+  case locationProviderError(error: (any Swift::Error)? = nil, message: Swift::String? = nil)
+  case planNavigationError(error: (any Swift::Error)? = nil, message: Swift::String? = nil)
+  case planDidTerminate
+}
+public enum ExpoFpLinkType : Swift::Hashable, Swift::CustomStringConvertible, Swift::Sendable {
   case expoKey(Swift::String)
   case downloadedPlanInfo(ExpoFP::ExpoFpDownloadedPlanInfo)
   public var description: Swift::String {
+    get
+  }
+  public var expoKey: Swift::String {
     get
   }
   public static func == (lhs: ExpoFP::ExpoFpLinkType, rhs: ExpoFP::ExpoFpLinkType) -> Swift::Bool
@@ -39,7 +48,7 @@ public enum ExpoFpLinkType : Swift::Hashable, Swift::CustomStringConvertible {
     get
   }
 }
-public enum ExpoFpPlanParameter : Swift::CustomStringConvertible, Swift::Hashable {
+public enum ExpoFpPlanParameter : Swift::CustomStringConvertible, Swift::Hashable, Swift::Sendable {
   case allowConsent(Swift::Bool)
   case debugMode(Swift::Bool)
   case disableBookmarked(Swift::Bool)
@@ -71,8 +80,8 @@ public enum ExpoFpPlanParameter : Swift::CustomStringConvertible, Swift::Hashabl
     get
   }
 }
-public enum ExpoFpPlanStatus {
-  case error(ExpoFP::ExpoFpError)
+public enum ExpoFpPlanStatus : Swift::Sendable {
+  case error(ExpoFP::ExpoFpLoadingError)
   case initialization
   case loading(percentage: Swift::Int)
   case ready
@@ -100,10 +109,11 @@ extension ExpoFP::ExpoFpPlanStatus : Swift::Equatable, Swift::CustomStringConver
   @_Concurrency::MainActor public static let downloader: ExpoFP::ExpoFpPlanDownloader
   @_Concurrency::MainActor public static let preloader: ExpoFP::ExpoFpPlanPreloader
   @_Concurrency::MainActor public static let globalLocationProvider: ExpoFP::ExpoFpGlobalLocationProvider
-  @_Concurrency::MainActor public static func createPlanPresenter(with planLink: ExpoFP::ExpoFpLinkType, additionalParams: [ExpoFP::ExpoFpPlanParameter] = [], locationProvider: (any ExpoFP::IExpoFpLocationProvider)? = nil, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)? = nil, isDebugModeEnabled: Swift::Bool = false) -> any ExpoFP::IExpoFpPlanPresenter
+  @_Concurrency::MainActor public static var isTelemetryEnabled: Swift::Bool
+  @_Concurrency::MainActor public static func createPlanPresenter(with planLink: ExpoFP::ExpoFpLinkType, additionalParams: [ExpoFP::ExpoFpPlanParameter] = [], locationProvider: (any ExpoFP::IExpoFpLocationProvider)? = nil, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)? = nil, customDetails: ExpoFP::ExpoFpCustomDetails? = nil, isDebugModeEnabled: Swift::Bool = false) -> any ExpoFP::IExpoFpPlanPresenter
 }
 @_Concurrency::MainActor public protocol IExpoFpPlanMessageListener : AnyObject {
-  @_Concurrency::MainActor func bookmarkDidClick(_ bookmark: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpBookmark>, from planLink: ExpoFP::ExpoFpLinkType)
+  @_Concurrency::MainActor func bookmarkDidClick(_ bookmark: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpEntityBookmark>, from planLink: ExpoFP::ExpoFpLinkType)
   @_Concurrency::MainActor func boothDidClick(_ boothEvent: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpBoothClickEvent>, from planLink: ExpoFP::ExpoFpLinkType)
   @_Concurrency::MainActor func categoryDidClick(_ category: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpCategory>, from planLink: ExpoFP::ExpoFpLinkType)
   @_Concurrency::MainActor func currentFloorDidChange(_ floor: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpFloor>, from planLink: ExpoFP::ExpoFpLinkType)
@@ -121,7 +131,7 @@ extension ExpoFP::IExpoFpPlanMessageListener {
 }
 public typealias ExpoFpResult<T> = Swift::Result<T, ExpoFP::ExpoFpError>
 public typealias ExpoFpPlanStatusPublisher = Combine::AnyPublisher<ExpoFP::ExpoFpPlanStatus, Swift::Never>
-public typealias ExpoFpPlanOperationalErrorPublisher = Combine::AnyPublisher<ExpoFP::ExpoFpError, Swift::Never>
+public typealias ExpoFpPlanOperationalErrorPublisher = Combine::AnyPublisher<ExpoFP::ExpoFpOperationalError, Swift::Never>
 @_Concurrency::MainActor public protocol IExpoFpPlanPresenter : AnyObject, Swift::Identifiable {
   @_Concurrency::MainActor var id: Foundation::UUID { get }
   @_Concurrency::MainActor var additionalParams: [ExpoFP::ExpoFpPlanParameter] { get }
@@ -134,16 +144,17 @@ public typealias ExpoFpPlanOperationalErrorPublisher = Combine::AnyPublisher<Exp
   @_Concurrency::MainActor func getViewController() -> UIKit::UIViewController
   @_Concurrency::MainActor func applyAdditionalParams(_ additionalParams: [ExpoFP::ExpoFpPlanParameter], isSaved: Swift::Bool)
   @_Concurrency::MainActor func removeAdditionalParams(forKeys keys: [Swift::String])
+  @_Concurrency::MainActor func removeCustomDetails()
   @_Concurrency::MainActor func setLocationProvider(_ locationProvider: any ExpoFP::IExpoFpLocationProvider)
   @_Concurrency::MainActor func removeLocationProvider()
   @_Concurrency::MainActor func setMessageListener(_ messageListener: any ExpoFP::IExpoFpPlanMessageListener)
   @_Concurrency::MainActor func removeMessageListener()
   @_Concurrency::MainActor func setMessageHandler(_ messageHandler: any WebKit::WKScriptMessageHandler, for callbackName: Swift::String)
   @_Concurrency::MainActor func removeMessageHandler(for callbackName: Swift::String)
-  @_Concurrency::MainActor func reloadPlan(planLink: ExpoFP::ExpoFpLinkType?, additionalParams: [ExpoFP::ExpoFpPlanParameter]?, locationProvider: (any ExpoFP::IExpoFpLocationProvider)?, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)?, isDebugModeEnabled: Swift::Bool?)
+  @_Concurrency::MainActor func reloadPlan(planLink: ExpoFP::ExpoFpLinkType?, additionalParams: [ExpoFP::ExpoFpPlanParameter]?, locationProvider: (any ExpoFP::IExpoFpLocationProvider)?, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)?, customDetails: ExpoFP::ExpoFpCustomDetails?, isDebugModeEnabled: Swift::Bool?)
 }
 extension ExpoFP::IExpoFpPlanPresenter {
-  @_Concurrency::MainActor public func reloadPlan(planLink: ExpoFP::ExpoFpLinkType? = nil, additionalParams: [ExpoFP::ExpoFpPlanParameter]? = nil, locationProvider: (any ExpoFP::IExpoFpLocationProvider)? = nil, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)? = nil, isDebugModeEnabled: Swift::Bool? = nil)
+  @_Concurrency::MainActor public func reloadPlan(planLink: ExpoFP::ExpoFpLinkType? = nil, additionalParams: [ExpoFP::ExpoFpPlanParameter]? = nil, locationProvider: (any ExpoFP::IExpoFpLocationProvider)? = nil, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)? = nil, customDetails: ExpoFP::ExpoFpCustomDetails? = nil, isDebugModeEnabled: Swift::Bool? = nil)
   @_Concurrency::MainActor public func applyAdditionalParams(_ additionalParams: [ExpoFP::ExpoFpPlanParameter], isSaved: Swift::Bool = false)
   @_Concurrency::MainActor public func activateFloor(_ floor: ExpoFP::ExpoFpFloor)
   @_Concurrency::MainActor public func changeLanguage(_ language: ExpoFP::ExpoFpLanguage)
@@ -162,37 +173,41 @@ extension ExpoFP::IExpoFpPlanPresenter {
   @_Concurrency::MainActor public func selectRoute(waypoints: [ExpoFP::ExpoFpRouteWaypoint])
   @_Concurrency::MainActor public func selectRoute(from start: ExpoFP::ExpoFpRouteWaypoint?, to destination: ExpoFP::ExpoFpRouteWaypoint?)
   @_Concurrency::MainActor public func deselectRoute()
-  @_Concurrency::MainActor public func setBookmarks(_ bookmarks: [ExpoFP::ExpoFpBookmark])
+  @_Concurrency::MainActor public func setEntitiesBookmarks(_ bookmarks: [ExpoFP::ExpoFpEntityBookmark])
   @_Concurrency::MainActor public func setElementsVisibility(_ elementsVisibility: ExpoFP::ExpoFpElementsVisibility)
   @_Concurrency::MainActor public func setBuiltInGpsTrackingEnabled(_ isEnabled: Swift::Bool)
+  @_Concurrency::MainActor public func setInsets(_ insets: ExpoFP::ExpoFpInsets)
+  @_Concurrency::MainActor public func showSessions(_ filters: ExpoFP::ExpoFpSessionsFilters = .init())
   @_Concurrency::MainActor public func switchView()
   @_Concurrency::MainActor public func zoomIn()
   @_Concurrency::MainActor public func zoomOut()
   @_Concurrency::MainActor public func zoomTo(selectors: ExpoFP::ExpoFpPoiSelectors, options: ExpoFP::ExpoFpZoomToOptions = .init())
   @_Concurrency::MainActor public func boothsList() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpBooth]>
-  @_Concurrency::MainActor public func boothsList(completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpBooth]>) -> Swift::Void)
+  @_Concurrency::MainActor public func boothsList(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpBooth]>) -> Swift::Void)
   @_Concurrency::MainActor public func categoriesList() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpCategory]>
-  @_Concurrency::MainActor public func categoriesList(completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpCategory]>) -> Swift::Void)
+  @_Concurrency::MainActor public func categoriesList(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpCategory]>) -> Swift::Void)
   @_Concurrency::MainActor public func exhibitorsList() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpExhibitor]>
-  @_Concurrency::MainActor public func exhibitorsList(completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpExhibitor]>) -> Swift::Void)
+  @_Concurrency::MainActor public func exhibitorsList(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpExhibitor]>) -> Swift::Void)
   @_Concurrency::MainActor public func getBounds(selectors: ExpoFP::ExpoFpPoiSelectors) async -> ExpoFP::ExpoFpResult<ExpoFP::ExpoFpBounds>
-  @_Concurrency::MainActor public func getBounds(selectors: ExpoFP::ExpoFpPoiSelectors, completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<ExpoFP::ExpoFpBounds>) -> Swift::Void)
+  @_Concurrency::MainActor public func getBounds(selectors: ExpoFP::ExpoFpPoiSelectors, completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<ExpoFP::ExpoFpBounds>) -> Swift::Void)
   @_Concurrency::MainActor public func getElementsVisibility() async -> ExpoFP::ExpoFpResult<ExpoFP::ExpoFpElementsVisibility>
-  @_Concurrency::MainActor public func getElementsVisibility(completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<ExpoFP::ExpoFpElementsVisibility>) -> Swift::Void)
+  @_Concurrency::MainActor public func getElementsVisibility(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<ExpoFP::ExpoFpElementsVisibility>) -> Swift::Void)
+  @_Concurrency::MainActor public func getEntitiesBookmarks() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpEntityBookmark]>
+  @_Concurrency::MainActor public func getEntitiesBookmarks(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpEntityBookmark]>) -> Swift::Void)
   @_Concurrency::MainActor public func getFloors() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpFloor]>
-  @_Concurrency::MainActor public func getFloors(completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpFloor]>) -> Swift::Void)
+  @_Concurrency::MainActor public func getFloors(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpFloor]>) -> Swift::Void)
   @_Concurrency::MainActor public func getGeoConfig() async -> ExpoFP::ExpoFpResult<ExpoFP::ExpoFpGeoConfig?>
-  @_Concurrency::MainActor public func getGeoConfig(completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<ExpoFP::ExpoFpGeoConfig?>) -> Swift::Void)
+  @_Concurrency::MainActor public func getGeoConfig(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<ExpoFP::ExpoFpGeoConfig?>) -> Swift::Void)
   @_Concurrency::MainActor public func getOptimizedRoutes(waypoints: [ExpoFP::ExpoFpRouteWaypoint]) async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpRouteInfo]>
-  @_Concurrency::MainActor public func getOptimizedRoutes(waypoints: [ExpoFP::ExpoFpRouteWaypoint], completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpRouteInfo]>) -> Swift::Void)
+  @_Concurrency::MainActor public func getOptimizedRoutes(waypoints: [ExpoFP::ExpoFpRouteWaypoint], completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpRouteInfo]>) -> Swift::Void)
   @_Concurrency::MainActor public func isBuiltInGpsTrackingEnabled() async -> ExpoFP::ExpoFpResult<Swift::Bool>
-  @_Concurrency::MainActor public func isBuiltInGpsTrackingEnabled(completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<Swift::Bool>) -> Swift::Void)
+  @_Concurrency::MainActor public func isBuiltInGpsTrackingEnabled(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<Swift::Bool>) -> Swift::Void)
   @_Concurrency::MainActor public func search(text: Swift::String) async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpSearchModel]>
-  @_Concurrency::MainActor public func search(text: Swift::String, completion: @escaping @_Concurrency::MainActor (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpSearchModel]>) -> Swift::Void)
+  @_Concurrency::MainActor public func search(text: Swift::String, completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpSearchModel]>) -> Swift::Void)
   @_Concurrency::MainActor public func evaluateCustomScript(_ script: Swift::String) async throws -> Any?
   @_Concurrency::MainActor public func evaluatePromiseCustomScript(_ script: Swift::String) async throws -> Any
 }
-public struct ExpoFpDownloadedPlanInfo : Swift::Codable, Swift::Comparable, Swift::CustomStringConvertible, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpDownloadedPlanInfo : Swift::Codable, Swift::Comparable, Swift::CustomStringConvertible, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public var id: Swift::String {
     get
   }
@@ -213,19 +228,19 @@ public struct ExpoFpDownloadedPlanInfo : Swift::Codable, Swift::Comparable, Swif
 }
 public typealias ExpoFpDownloadedPlanInfoResult = Swift::Result<ExpoFP::ExpoFpDownloadedPlanInfo, ExpoFP::ExpoFpError>
 public struct ExpoFpPlanDownloader : Swift::Sendable {
-  public func downloadPlan(withExpoKey expoKey: Swift::String, completion: @escaping (ExpoFP::ExpoFpDownloadedPlanInfoResult) -> Swift::Void = {_ in})
+  public func downloadPlan(withExpoKey expoKey: Swift::String, completion: @escaping @Sendable (ExpoFP::ExpoFpDownloadedPlanInfoResult) -> Swift::Void = {_ in})
   @discardableResult
   public func downloadPlan(withExpoKey expoKey: Swift::String) async -> ExpoFP::ExpoFpDownloadedPlanInfoResult
-  public func downloadPlan(withZipFilePath filePath: Swift::String, completion: @escaping (ExpoFP::ExpoFpDownloadedPlanInfoResult) -> Swift::Void = {_ in})
+  public func downloadPlan(withZipFilePath filePath: Swift::String, completion: @escaping @Sendable (ExpoFP::ExpoFpDownloadedPlanInfoResult) -> Swift::Void = {_ in})
   @discardableResult
   public func downloadPlan(withZipFilePath filePath: Swift::String) async -> ExpoFP::ExpoFpDownloadedPlanInfoResult
-  public func getDownloadedPlansInfo(withExpoKey expoKey: Swift::String? = nil, completion: @escaping ([ExpoFP::ExpoFpDownloadedPlanInfo]) -> Swift::Void)
+  public func getDownloadedPlansInfo(withExpoKey expoKey: Swift::String? = nil, completion: @escaping @Sendable ([ExpoFP::ExpoFpDownloadedPlanInfo]) -> Swift::Void)
   public func getDownloadedPlansInfo(withExpoKey expoKey: Swift::String? = nil) async -> [ExpoFP::ExpoFpDownloadedPlanInfo]
   public func removeOldVersionsOfDownloadedPlans(withExpoKey expoKey: Swift::String? = nil) async
   public func removeDownloadedPlan(with planInfo: ExpoFP::ExpoFpDownloadedPlanInfo) async
   public func removeAllDownloadedPlans() async
 }
-public enum ExpoFpFloorType : Swift::Codable, Swift::Hashable {
+public enum ExpoFpFloorType : Swift::Codable, Swift::Hashable, Swift::Sendable {
   case index(Swift::Int)
   case name(Swift::String)
   public func encode(to encoder: any Swift::Encoder) throws
@@ -236,7 +251,7 @@ public enum ExpoFpFloorType : Swift::Codable, Swift::Hashable {
     get
   }
 }
-public enum ExpoFpLocationProviderType : Swift::Hashable {
+public enum ExpoFpLocationProviderType : Swift::Hashable, Swift::Sendable {
   case crowdConnected
   case indoorAtlas
   case unknown(name: Swift::String)
@@ -249,14 +264,15 @@ public enum ExpoFpLocationProviderType : Swift::Hashable {
     get
   }
 }
-public struct ExpoFpPosition : Swift::Codable, Swift::Hashable {
+public struct ExpoFpPosition : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let x: Swift::Double?
   public let y: Swift::Double?
   public let z: ExpoFP::ExpoFpFloorType?
   public let angle: Swift::Double?
   public let lat: Swift::Double?
   public let lng: Swift::Double?
-  public init(x: Swift::Double? = nil, y: Swift::Double? = nil, z: ExpoFP::ExpoFpFloorType? = nil, angle: Swift::Double? = nil, lat: Swift::Double? = nil, lng: Swift::Double? = nil)
+  public let accuracy: Swift::Double?
+  public init(x: Swift::Double? = nil, y: Swift::Double? = nil, z: ExpoFP::ExpoFpFloorType? = nil, angle: Swift::Double? = nil, lat: Swift::Double? = nil, lng: Swift::Double? = nil, accuracy: Swift::Double? = nil)
   public static func == (a: ExpoFP::ExpoFpPosition, b: ExpoFP::ExpoFpPosition) -> Swift::Bool
   public func encode(to encoder: any Swift::Encoder) throws
   public func hash(into hasher: inout Swift::Hasher)
@@ -282,7 +298,7 @@ public struct ExpoFpPosition : Swift::Codable, Swift::Hashable {
 }
 @_Concurrency::MainActor public protocol ExpoFpLocationProviderDelegate : AnyObject, Swift::Identifiable {
   @_Concurrency::MainActor func positionDidChange(_ newPosition: ExpoFP::ExpoFpPosition)
-  @_Concurrency::MainActor func errorOccurred(_ error: ExpoFP::ExpoFpError, from provider: ExpoFP::ExpoFpLocationProviderType)
+  @_Concurrency::MainActor func errorOccurred(_ error: (any Swift::Error)?, message: Swift::String?, from provider: ExpoFP::ExpoFpLocationProviderType)
 }
 @_Concurrency::MainActor public protocol IExpoFpLocationProvider : AnyObject, Swift::Equatable, Swift::Identifiable {
   @_Concurrency::MainActor var isLocationUpdating: Swift::Bool { get }
@@ -295,7 +311,7 @@ extension ExpoFP::IExpoFpLocationProvider {
 }
 @_Concurrency::MainActor public struct ExpoFpPlanPreloader {
   @discardableResult
-  @_Concurrency::MainActor public func preloadPlan(with planLink: ExpoFP::ExpoFpLinkType, additionalParams: [ExpoFP::ExpoFpPlanParameter] = [], locationProvider: (any ExpoFP::IExpoFpLocationProvider)? = nil, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)? = nil, isDebugModeEnabled: Swift::Bool = false) -> ExpoFP::ExpoFpPreloadedPlanInfo
+  @_Concurrency::MainActor public func preloadPlan(with planLink: ExpoFP::ExpoFpLinkType, additionalParams: [ExpoFP::ExpoFpPlanParameter] = [], locationProvider: (any ExpoFP::IExpoFpLocationProvider)? = nil, messageListener: (any ExpoFP::IExpoFpPlanMessageListener)? = nil, customDetails: ExpoFP::ExpoFpCustomDetails? = nil, isDebugModeEnabled: Swift::Bool = false) -> ExpoFP::ExpoFpPreloadedPlanInfo
   @_Concurrency::MainActor public func getPreloadedPlansInfo() -> [ExpoFP::ExpoFpPreloadedPlanInfo]
   @_Concurrency::MainActor public func getPreloadedPlanPresenter(with info: ExpoFP::ExpoFpPreloadedPlanInfo? = nil) -> (any ExpoFP::IExpoFpPlanPresenter)?
   @discardableResult
@@ -328,24 +344,7 @@ extension ExpoFP::IExpoFpLocationProvider {
     get
   }
 }
-public struct ExpoFpBookmark : Swift::Codable, Swift::Hashable, Swift::Identifiable {
-  public var id: Swift::String {
-    get
-  }
-  public let name: Swift::String
-  public let externalId: Swift::String
-  public let bookmarked: Swift::Bool
-  public init(name: Swift::String, externalId: Swift::String, bookmarked: Swift::Bool)
-  public init(from decoder: any Swift::Decoder) throws
-  public static func == (a: ExpoFP::ExpoFpBookmark, b: ExpoFP::ExpoFpBookmark) -> Swift::Bool
-  public typealias ID = Swift::String
-  public func encode(to encoder: any Swift::Encoder) throws
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
-public struct ExpoFpBooth : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpBooth : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public let id: Swift::Int
   public let name: Swift::String
   public let layer: ExpoFP::ExpoFpLayer
@@ -361,7 +360,7 @@ public struct ExpoFpBooth : Swift::Codable, Swift::Hashable, Swift::Identifiable
     get
   }
 }
-public struct ExpoFpBoothClickEvent : Swift::Codable, Swift::Hashable {
+public struct ExpoFpBoothClickEvent : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let target: ExpoFP::ExpoFpBooth?
   public static func == (a: ExpoFP::ExpoFpBoothClickEvent, b: ExpoFP::ExpoFpBoothClickEvent) -> Swift::Bool
   public func encode(to encoder: any Swift::Encoder) throws
@@ -371,7 +370,7 @@ public struct ExpoFpBoothClickEvent : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpBounds : Swift::Codable, Swift::Hashable {
+public struct ExpoFpBounds : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let leftTop: ExpoFP::ExpoFpPoint
   public let rightBottom: ExpoFP::ExpoFpPoint
   public init(leftTop: ExpoFP::ExpoFpPoint, rightBottom: ExpoFP::ExpoFpPoint)
@@ -383,7 +382,7 @@ public struct ExpoFpBounds : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpCategory : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpCategory : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public let id: Swift::Int
   public let name: Swift::String
   public let exhibitors: [Swift::Int]
@@ -396,7 +395,7 @@ public struct ExpoFpCategory : Swift::Codable, Swift::Hashable, Swift::Identifia
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpConsoleMessage : Swift::Codable, Swift::CustomStringConvertible, Swift::Identifiable {
+public struct ExpoFpConsoleMessage : Swift::Codable, Swift::CustomStringConvertible, Swift::Identifiable, Swift::Sendable {
   public let id: Foundation::UUID
   public let time: Foundation::Date
   public let type: ExpoFP::ExpoFpConsoleMessage.ExpoFP::OutputType
@@ -404,7 +403,7 @@ public struct ExpoFpConsoleMessage : Swift::Codable, Swift::CustomStringConverti
   public var description: Swift::String {
     get
   }
-  public enum OutputType : Swift::String, Swift::Codable, Swift::Equatable, Swift::CaseIterable {
+  public enum OutputType : Swift::String, Swift::Codable, Swift::Equatable, Swift::CaseIterable, Swift::Sendable {
     case assert
     case debug
     case error
@@ -426,7 +425,7 @@ public struct ExpoFpConsoleMessage : Swift::Codable, Swift::CustomStringConverti
   public func encode(to encoder: any Swift::Encoder) throws
   public typealias ID = Foundation::UUID
 }
-public struct ExpoFpCustomButtonEvent : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpCustomButtonEvent : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public var id: Swift::String {
     get
   }
@@ -442,7 +441,18 @@ public struct ExpoFpCustomButtonEvent : Swift::Codable, Swift::Hashable, Swift::
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpDetails : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpCustomDetails : Swift::Codable, Swift::Hashable, Swift::Sendable {
+  public let exhibitorUrlTemplate: Swift::String
+  public init(exhibitorUrlTemplate: Swift::String)
+  public static func == (a: ExpoFP::ExpoFpCustomDetails, b: ExpoFP::ExpoFpCustomDetails) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+  public init(from decoder: any Swift::Decoder) throws
+}
+public struct ExpoFpDetails : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public let id: Swift::Int
   public let type: ExpoFP::ExpoFpDetailsType
   public let name: Swift::String
@@ -457,7 +467,7 @@ public struct ExpoFpDetails : Swift::Codable, Swift::Hashable, Swift::Identifiab
     get
   }
 }
-public enum ExpoFpDetailsType : Swift::String, Swift::Codable, Swift::Hashable, Swift::CaseIterable {
+public enum ExpoFpDetailsType : Swift::String, Swift::Codable, Swift::Hashable, Swift::CaseIterable, Swift::Sendable {
   case booth
   case category
   case exhibitor
@@ -472,7 +482,7 @@ public enum ExpoFpDetailsType : Swift::String, Swift::Codable, Swift::Hashable, 
     get
   }
 }
-public struct ExpoFpDirection : Swift::Codable, Swift::Hashable {
+public struct ExpoFpDirection : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let distance: Swift::String
   public let duration: Foundation::TimeInterval
   public let from: ExpoFP::ExpoFpBooth?
@@ -486,7 +496,7 @@ public struct ExpoFpDirection : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpElementsVisibility : Swift::Codable, Swift::Hashable {
+public struct ExpoFpElementsVisibility : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let controls: Swift::Bool
   public let levels: Swift::Bool
   public let header: Swift::Bool
@@ -500,7 +510,37 @@ public struct ExpoFpElementsVisibility : Swift::Codable, Swift::Hashable {
     get
   }
 }
-public struct ExpoFpExhibitor : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpEntityBookmark : Swift::Codable, Swift::Hashable, Swift::Sendable {
+  public let type: ExpoFP::ExpoFpBookmarkEntityType
+  public let name: Swift::String
+  public let externalId: Swift::String
+  public let bookmarked: Swift::Bool
+  public static func == (a: ExpoFP::ExpoFpEntityBookmark, b: ExpoFP::ExpoFpEntityBookmark) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension ExpoFP::ExpoFpEntityBookmark {
+  public init(type: ExpoFP::ExpoFpBookmarkEntityType, name: Swift::String, bookmarked: Swift::Bool)
+  public init(type: ExpoFP::ExpoFpBookmarkEntityType, externalId: Swift::String, bookmarked: Swift::Bool)
+  public init(from decoder: any Swift::Decoder) throws
+}
+public enum ExpoFpBookmarkEntityType : Swift::String, Swift::Codable, Swift::Hashable, Swift::Sendable {
+  case exhibitor
+  case session
+  case speaker
+  case booth
+  case unknown
+  public init(from decoder: any Swift::Decoder) throws
+  public init?(rawValue: Swift::String)
+  public typealias RawValue = Swift::String
+  public var rawValue: Swift::String {
+    get
+  }
+}
+public struct ExpoFpExhibitor : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public let id: Swift::Int
   public let name: Swift::String
   public let externalId: Swift::String
@@ -514,7 +554,7 @@ public struct ExpoFpExhibitor : Swift::Codable, Swift::Hashable, Swift::Identifi
     get
   }
 }
-public struct ExpoFpFloor : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::CustomStringConvertible {
+public struct ExpoFpFloor : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::CustomStringConvertible, Swift::Sendable {
   public let name: Swift::String
   public let shortName: Swift::String
   public let description: Swift::String
@@ -534,7 +574,7 @@ public struct ExpoFpFloor : Swift::Codable, Swift::Hashable, Swift::Identifiable
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpGeoAnchor : Swift::Codable, Swift::Hashable {
+public struct ExpoFpGeoAnchor : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let x: Swift::Double
   public let y: Swift::Double
   public let lat: Swift::Double
@@ -547,7 +587,7 @@ public struct ExpoFpGeoAnchor : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpGeoConfig : Swift::Codable, Swift::Hashable {
+public struct ExpoFpGeoConfig : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let bearing: Swift::Double
   public let p0: ExpoFP::ExpoFpGeoAnchor
   public let p1: ExpoFP::ExpoFpGeoAnchor?
@@ -560,7 +600,21 @@ public struct ExpoFpGeoConfig : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public enum ExpoFpLanguage : Swift::String, Swift::Codable, Swift::Hashable, Swift::CustomStringConvertible, Swift::CaseIterable {
+public struct ExpoFpInsets : Swift::Codable, Swift::Hashable, Swift::Sendable {
+  public let top: Swift::Double
+  public let right: Swift::Double
+  public let bottom: Swift::Double
+  public let left: Swift::Double
+  public init(top: Swift::Double = .zero, right: Swift::Double = .zero, bottom: Swift::Double = .zero, left: Swift::Double = .zero)
+  public static func == (a: ExpoFP::ExpoFpInsets, b: ExpoFP::ExpoFpInsets) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+  public init(from decoder: any Swift::Decoder) throws
+}
+public enum ExpoFpLanguage : Swift::String, Swift::Codable, Swift::Hashable, Swift::CustomStringConvertible, Swift::CaseIterable, Swift::Sendable {
   case de
   case en
   case es
@@ -594,7 +648,7 @@ public enum ExpoFpLanguage : Swift::String, Swift::Codable, Swift::Hashable, Swi
     get
   }
 }
-public struct ExpoFpLayer : Swift::Codable, Swift::Hashable {
+public struct ExpoFpLayer : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let name: Swift::String
   public let description: Swift::String
   public static func == (a: ExpoFP::ExpoFpLayer, b: ExpoFP::ExpoFpLayer) -> Swift::Bool
@@ -607,7 +661,7 @@ public struct ExpoFpLayer : Swift::Codable, Swift::Hashable {
 extension ExpoFP::ExpoFpLayer {
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpLine : Swift::Codable, Swift::Hashable {
+public struct ExpoFpLine : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let startPoint: ExpoFP::ExpoFpPoint
   public let endPoint: ExpoFP::ExpoFpPoint
   public let weight: Swift::Double?
@@ -619,7 +673,7 @@ public struct ExpoFpLine : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpPoint : Swift::Codable, Swift::Hashable {
+public struct ExpoFpPoint : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let x: Swift::Double
   public let y: Swift::Double
   public let layer: Swift::String?
@@ -632,7 +686,7 @@ public struct ExpoFpPoint : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpPoiSelector : Swift::Codable, Swift::Hashable {
+public struct ExpoFpPoiSelector : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let name: Swift::String?
   public let externalId: Swift::String?
   public init(name: Swift::String? = nil, externalId: Swift::String? = nil)
@@ -644,7 +698,7 @@ public struct ExpoFpPoiSelector : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpPoiSelectors : Swift::Codable, Swift::Hashable {
+public struct ExpoFpPoiSelectors : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let booths: [ExpoFP::ExpoFpPoiSelector]
   public let exhibitors: [ExpoFP::ExpoFpPoiSelector]
   public init(booths: [ExpoFP::ExpoFpPoiSelector] = [], exhibitors: [ExpoFP::ExpoFpPoiSelector] = [])
@@ -656,7 +710,7 @@ public struct ExpoFpPoiSelectors : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpRouteInfo : Swift::Codable, Swift::Hashable {
+public struct ExpoFpRouteInfo : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let waypoints: [ExpoFP::ExpoFpRouteWaypoint]
   public static func == (a: ExpoFP::ExpoFpRouteInfo, b: ExpoFP::ExpoFpRouteInfo) -> Swift::Bool
   public func encode(to encoder: any Swift::Encoder) throws
@@ -666,7 +720,7 @@ public struct ExpoFpRouteInfo : Swift::Codable, Swift::Hashable {
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public enum ExpoFpRouteWaypoint : Swift::Codable, Swift::Hashable {
+public enum ExpoFpRouteWaypoint : Swift::Codable, Swift::Hashable, Swift::Sendable {
   case booth(Swift::String)
   case position(ExpoFP::ExpoFpPosition)
   public func encode(to encoder: any Swift::Encoder) throws
@@ -677,7 +731,7 @@ public enum ExpoFpRouteWaypoint : Swift::Codable, Swift::Hashable {
     get
   }
 }
-public struct ExpoFpSchedule : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::CustomStringConvertible {
+public struct ExpoFpSchedule : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::CustomStringConvertible, Swift::Sendable {
   public let id: Swift::Int
   public let boothId: Swift::Int
   public let exhibitorId: Swift::Int?
@@ -696,13 +750,13 @@ public struct ExpoFpSchedule : Swift::Codable, Swift::Hashable, Swift::Identifia
     get
   }
 }
-public enum ExpoFpSearchItemType : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public enum ExpoFpSearchItemType : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   case booth(ExpoFP::ExpoFpBooth)
   case category(ExpoFP::ExpoFpCategory)
   case exhibitor(ExpoFP::ExpoFpExhibitor)
   case schedule(ExpoFP::ExpoFpSchedule)
   case unknown(ExpoFP::ExpoFpUnknownSearchItem)
-  public enum RawType : Swift::String, Swift::Codable, Swift::Equatable, Swift::CaseIterable {
+  public enum RawType : Swift::String, Swift::Codable, Swift::Equatable, Swift::CaseIterable, Swift::Sendable {
     case booth
     case category
     case exhibitor
@@ -736,7 +790,7 @@ public enum ExpoFpSearchItemType : Swift::Codable, Swift::Hashable, Swift::Ident
     get
   }
 }
-public struct ExpoFpSearchModel : Swift::Codable, Swift::Comparable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpSearchModel : Swift::Codable, Swift::Comparable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public let score: Swift::Double
   public let item: ExpoFP::ExpoFpSearchItemType
   public var id: Swift::String {
@@ -761,13 +815,49 @@ public struct ExpoFpSearchModel : Swift::Codable, Swift::Comparable, Swift::Hash
   }
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpUnknownSearchItem : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpSessionsFilters : Swift::Codable, Swift::Hashable, Swift::Sendable {
+  public let tracks: [Swift::String]
+  public let venues: [Swift::String]
+  public let date: ExpoFP::ExpoFpSessionsDate?
+  public let time: ExpoFP::ExpoFpSessionsTime?
+  public let bookmarked: Swift::Bool
+  public let live: Swift::Bool
+  public init(tracks: [Swift::String] = [], venues: [Swift::String] = [], date: ExpoFP::ExpoFpSessionsDate? = nil, time: ExpoFP::ExpoFpSessionsTime? = nil, bookmarked: Swift::Bool = false, live: Swift::Bool = false)
+  public static func == (a: ExpoFP::ExpoFpSessionsFilters, b: ExpoFP::ExpoFpSessionsFilters) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+  public init(from decoder: any Swift::Decoder) throws
+}
+public enum ExpoFpSessionsDate : Swift::String, Swift::Codable, Swift::Hashable, Swift::Sendable {
+  case today
+  case tomorrow
+  case past
+  public init?(rawValue: Swift::String)
+  public typealias RawValue = Swift::String
+  public var rawValue: Swift::String {
+    get
+  }
+}
+public enum ExpoFpSessionsTime : Swift::String, Swift::Codable, Swift::Hashable, Swift::Sendable {
+  case morning
+  case midday
+  case afternoon
+  public init?(rawValue: Swift::String)
+  public typealias RawValue = Swift::String
+  public var rawValue: Swift::String {
+    get
+  }
+}
+public struct ExpoFpUnknownSearchItem : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public let id: Swift::String
   public let name: Swift::String
   public let externalId: Swift::String?
   public let entity: ExpoFP::ExpoFpUnknownSearchItem.ExpoFP::Entity
   public init(from decoder: any Swift::Decoder) throws
-  public struct Entity : Swift::Codable, Swift::Hashable {
+  public struct Entity : Swift::Codable, Swift::Hashable, Swift::Sendable {
     public let type: Swift::String
     public static func == (a: ExpoFP::ExpoFpUnknownSearchItem.ExpoFP::Entity, b: ExpoFP::ExpoFpUnknownSearchItem.ExpoFP::Entity) -> Swift::Bool
     public func encode(to encoder: any Swift::Encoder) throws
@@ -785,7 +875,7 @@ public struct ExpoFpUnknownSearchItem : Swift::Codable, Swift::Hashable, Swift::
     get
   }
 }
-public struct ExpoFpVisitedClickEvent : Swift::Codable, Swift::Hashable, Swift::Identifiable {
+public struct ExpoFpVisitedClickEvent : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public var id: Swift::String {
     get
   }
@@ -801,7 +891,7 @@ public struct ExpoFpVisitedClickEvent : Swift::Codable, Swift::Hashable, Swift::
     get
   }
 }
-public struct ExpoFpWindowError : Swift::Codable {
+public struct ExpoFpWindowError : Swift::Codable, Swift::Sendable {
   public let name: Swift::String
   public let column: Swift::Int
   public let line: Swift::Int
@@ -811,7 +901,7 @@ public struct ExpoFpWindowError : Swift::Codable {
   public func encode(to encoder: any Swift::Encoder) throws
   public init(from decoder: any Swift::Decoder) throws
 }
-public struct ExpoFpZoomToOptions : Swift::Codable, Swift::Hashable {
+public struct ExpoFpZoomToOptions : Swift::Codable, Swift::Hashable, Swift::Sendable {
   public let padding: Swift::Double
   public init(padding: Swift::Double = .zero)
   public static func == (a: ExpoFP::ExpoFpZoomToOptions, b: ExpoFP::ExpoFpZoomToOptions) -> Swift::Bool
@@ -828,6 +918,9 @@ extension ExpoFP::ExpoFpPlanPreloader : Swift::Sendable {}
 extension ExpoFP::ExpoFpConsoleMessage.ExpoFP::OutputType : Swift::Hashable {}
 extension ExpoFP::ExpoFpConsoleMessage.ExpoFP::OutputType : Swift::RawRepresentable {}
 extension ExpoFP::ExpoFpDetailsType : Swift::RawRepresentable {}
+extension ExpoFP::ExpoFpBookmarkEntityType : Swift::RawRepresentable {}
 extension ExpoFP::ExpoFpLanguage : Swift::RawRepresentable {}
 extension ExpoFP::ExpoFpSearchItemType.ExpoFP::RawType : Swift::Hashable {}
 extension ExpoFP::ExpoFpSearchItemType.ExpoFP::RawType : Swift::RawRepresentable {}
+extension ExpoFP::ExpoFpSessionsDate : Swift::RawRepresentable {}
+extension ExpoFP::ExpoFpSessionsTime : Swift::RawRepresentable {}

@@ -1,7 +1,6 @@
 <img src="https://expofp.com/template/img/site-header-logo-inverse.png" width="350"/>
 
 [![Swift Package Manager compatible](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://github.com/apple/swift-package-manager)
-[![CocoaPods Compatible](https://img.shields.io/cocoapods/v/ExpoFP.svg)](https://cocoapods.org/pods/ExpoFP)
 [![Platform](https://img.shields.io/badge/Platforms-%20iOS%20|%20iPadOS-lightgrey.svg)](https://expofp.github.io/expofp-sdk-ios/documentation/expofp/)
 
 ExpoFP is a binary package (XCFramework) to show and manage floor plans<br>
@@ -12,7 +11,7 @@ Full usage instructions on [expofp.github.io](https://expofp.github.io/expofp-sd
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/expofp/expofp-sdk-ios", from: "5.12.0"),
+    .package(url: "https://github.com/expofp/expofp-sdk-ios", from: "6.0.0"),
 ]
 ```
 
@@ -27,14 +26,6 @@ and add it to your target’s dependencies
 ),
 ```
 
-### CocoaPods
-
-```
-target 'MyApp' do
-    pod 'ExpoFP', '~> 5.12.0'
-end
-```
-
 ## Quick Guide
 ### Load a plan
 
@@ -47,7 +38,7 @@ let presenter = ExpoFpPlan.createPlanPresenter(with: .expoKey(expoKey))
 
 ```swift
 let planController = presenter.getViewController()
-yourViewController.pushViewController(planController, animated: true)
+present(planController, animated: true)
 ```
 
 ### Present in SwiftUI
@@ -87,8 +78,3 @@ let presenter = ExpoFpPlan.preloader.getPreloadedPlanPresenter(with: preloadedPl
 * Zoom, select booth or category, build routes, listen events and many more
 
 Feel free to check out our detailed instructions on [expofp.github.io](https://expofp.github.io/expofp-sdk-ios/documentation/expofp/)
-
-## Development
-
-After checking out the repo, run `npx ensure-claude-plugins` to install the Claude Code plugins declared in `.claude/settings.json`.
-
