@@ -121,7 +121,7 @@ extension ExpoFP::ExpoFpPlanStatus : Swift::Equatable, Swift::CustomStringConver
   @_Concurrency::MainActor func detailsDidClick(_ details: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpDetails?>, from planLink: ExpoFP::ExpoFpLinkType)
   @_Concurrency::MainActor func directionDidBuild(_ direction: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpDirection?>, from planLink: ExpoFP::ExpoFpLinkType)
   @_Concurrency::MainActor func exhibitorCustomButtonDidClick(_ buttonEvent: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpCustomButtonEvent>, from planLink: ExpoFP::ExpoFpLinkType)
-  @_Concurrency::MainActor func visitedDidClick(_ visitedEvent: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpVisitedClickEvent>, from planLink: ExpoFP::ExpoFpLinkType)
+  @_Concurrency::MainActor func visitedDidClick(_ visitedEvent: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpEntityVisit>, from planLink: ExpoFP::ExpoFpLinkType)
   @_Concurrency::MainActor func windowErrorDidReceive(_ error: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpWindowError>, from planLink: ExpoFP::ExpoFpLinkType)
   @_Concurrency::MainActor func consoleMessageDidReceive(_ message: ExpoFP::ExpoFpResult<ExpoFP::ExpoFpConsoleMessage>, from planLink: ExpoFP::ExpoFpLinkType)
 }
@@ -174,6 +174,7 @@ extension ExpoFP::IExpoFpPlanPresenter {
   @_Concurrency::MainActor public func selectRoute(from start: ExpoFP::ExpoFpRouteWaypoint?, to destination: ExpoFP::ExpoFpRouteWaypoint?)
   @_Concurrency::MainActor public func deselectRoute()
   @_Concurrency::MainActor public func setEntitiesBookmarks(_ bookmarks: [ExpoFP::ExpoFpEntityBookmark])
+  @_Concurrency::MainActor public func setEntitiesVisited(_ visits: [ExpoFP::ExpoFpEntityVisit])
   @_Concurrency::MainActor public func setElementsVisibility(_ elementsVisibility: ExpoFP::ExpoFpElementsVisibility)
   @_Concurrency::MainActor public func setBuiltInGpsTrackingEnabled(_ isEnabled: Swift::Bool)
   @_Concurrency::MainActor public func setInsets(_ insets: ExpoFP::ExpoFpInsets)
@@ -194,6 +195,8 @@ extension ExpoFP::IExpoFpPlanPresenter {
   @_Concurrency::MainActor public func getElementsVisibility(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<ExpoFP::ExpoFpElementsVisibility>) -> Swift::Void)
   @_Concurrency::MainActor public func getEntitiesBookmarks() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpEntityBookmark]>
   @_Concurrency::MainActor public func getEntitiesBookmarks(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpEntityBookmark]>) -> Swift::Void)
+  @_Concurrency::MainActor public func getEntitiesVisited() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpEntityVisit]>
+  @_Concurrency::MainActor public func getEntitiesVisited(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpEntityVisit]>) -> Swift::Void)
   @_Concurrency::MainActor public func getFloors() async -> ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpFloor]>
   @_Concurrency::MainActor public func getFloors(completion: @escaping @_Concurrency::MainActor @Sendable (ExpoFP::ExpoFpResult<[ExpoFP::ExpoFpFloor]>) -> Swift::Void)
   @_Concurrency::MainActor public func getGeoConfig() async -> ExpoFP::ExpoFpResult<ExpoFP::ExpoFpGeoConfig?>
@@ -540,6 +543,34 @@ public enum ExpoFpBookmarkEntityType : Swift::String, Swift::Codable, Swift::Has
     get
   }
 }
+public struct ExpoFpEntityVisit : Swift::Codable, Swift::Hashable, Swift::Sendable {
+  public let type: ExpoFP::ExpoFpVisitEntityType
+  public let name: Swift::String
+  public let externalId: Swift::String
+  public let visited: Swift::Bool
+  public static func == (a: ExpoFP::ExpoFpEntityVisit, b: ExpoFP::ExpoFpEntityVisit) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension ExpoFP::ExpoFpEntityVisit {
+  public init(type: ExpoFP::ExpoFpVisitEntityType, name: Swift::String, visited: Swift::Bool)
+  public init(type: ExpoFP::ExpoFpVisitEntityType, externalId: Swift::String, visited: Swift::Bool)
+  public init(from decoder: any Swift::Decoder) throws
+}
+public enum ExpoFpVisitEntityType : Swift::String, Swift::Codable, Swift::Hashable, Swift::Sendable {
+  case exhibitor
+  case session
+  case unknown
+  public init(from decoder: any Swift::Decoder) throws
+  public init?(rawValue: Swift::String)
+  public typealias RawValue = Swift::String
+  public var rawValue: Swift::String {
+    get
+  }
+}
 public struct ExpoFpExhibitor : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
   public let id: Swift::Int
   public let name: Swift::String
@@ -875,22 +906,6 @@ public struct ExpoFpUnknownSearchItem : Swift::Codable, Swift::Hashable, Swift::
     get
   }
 }
-public struct ExpoFpVisitedClickEvent : Swift::Codable, Swift::Hashable, Swift::Identifiable, Swift::Sendable {
-  public var id: Swift::String {
-    get
-  }
-  public let name: Swift::String
-  public let externalId: Swift::String
-  public let visited: Swift::Bool
-  public init(from decoder: any Swift::Decoder) throws
-  public static func == (a: ExpoFP::ExpoFpVisitedClickEvent, b: ExpoFP::ExpoFpVisitedClickEvent) -> Swift::Bool
-  public typealias ID = Swift::String
-  public func encode(to encoder: any Swift::Encoder) throws
-  public func hash(into hasher: inout Swift::Hasher)
-  public var hashValue: Swift::Int {
-    get
-  }
-}
 public struct ExpoFpWindowError : Swift::Codable, Swift::Sendable {
   public let name: Swift::String
   public let column: Swift::Int
@@ -919,6 +934,7 @@ extension ExpoFP::ExpoFpConsoleMessage.ExpoFP::OutputType : Swift::Hashable {}
 extension ExpoFP::ExpoFpConsoleMessage.ExpoFP::OutputType : Swift::RawRepresentable {}
 extension ExpoFP::ExpoFpDetailsType : Swift::RawRepresentable {}
 extension ExpoFP::ExpoFpBookmarkEntityType : Swift::RawRepresentable {}
+extension ExpoFP::ExpoFpVisitEntityType : Swift::RawRepresentable {}
 extension ExpoFP::ExpoFpLanguage : Swift::RawRepresentable {}
 extension ExpoFP::ExpoFpSearchItemType.ExpoFP::RawType : Swift::Hashable {}
 extension ExpoFP::ExpoFpSearchItemType.ExpoFP::RawType : Swift::RawRepresentable {}

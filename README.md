@@ -11,7 +11,7 @@ Full usage instructions on [expofp.github.io](https://expofp.github.io/expofp-sd
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/expofp/expofp-sdk-ios", from: "6.0.0"),
+    .package(url: "https://github.com/expofp/expofp-sdk-ios", from: "6.1.0"),
 ]
 ```
 
